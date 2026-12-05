@@ -1,0 +1,82 @@
+name: CI · Deploy
+
+# PR마다 lint · 빌드를 확인하고, main에 머지되면 빌드 결과를 운영 서버(EC2)에 올린다.
+#
+# 빌드는 GitHub 공용 러너에서 한다. 올리는 건 EC2 안의 self-hosted 러너가 한다 —
+# 백엔드 배포와 같은 러너라 SSH(22번)를 열 필요가 없다. 이 리포에서 그 러너를 쓰려면
+# 러너가 organization에 등록돼 있거나, 이 리포에도 러너가 따로 등록돼 있어야 한다
+# (README의 '운영 배포' 참고). 안 그러면 deploy job이 러너를 기다리며 멈춰 있다.
+#
+# 서버에서는 ~/evergarden-backend/admin-web/ 안의 파일만 바꾼다. 이 폴더를 백엔드의
+# Caddy 컨테이너가 마운트해서 admin.<도메인>으로 내보낸다(evergarden-backend의
+# caddy/Caddyfile · docker-compose.prod.yml).
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
+        with:
+          name: admin-dist
+          path: dist
+          retention-days: 7
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: self-hosted
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: admin-dist
+          path: dist
+
+      - name: admin-web 폴더 안의 파일 바꾸기
+        # 폴더 자체를 지우고 새로 만들지 않는다 — Caddy 컨테이너가 이 폴더를 마운트하고
+        # 있어서, 폴더가 바뀌면 컨테이너는 옛 폴더를 계속 본다.
+        #
+        # 순서: 해시가 붙은 새 assets를 먼저 넣고 → index.html을 마지막에 바꾸고 →
+        # 이번 빌드에 없는 옛 assets를 지운다. 중간에 화면을 연 사람도 index.html과
+        # 그 assets가 어긋나지 않는다.
+        run: |
+          set -euo pipefail
+          TARGET="$HOME/evergarden-backend/admin-web"
+          if [ ! -d "$TARGET" ]; then
+            echo "$TARGET 이 없어요 — 백엔드를 admin-web 마운트가 있는 버전으로 먼저 배포해 주세요" >&2
+            exit 1
+          fi
+
+          mkdir -p "$TARGET/assets"
+          cp -R dist/assets/. "$TARGET/assets/"
+          find dist -mindepth 1 -maxdepth 1 ! -name assets ! -name index.html -exec cp -R {} "$TARGET/" \;
+          cp dist/index.html "$TARGET/index.html.tmp"
+          mv "$TARGET/index.html.tmp" "$TARGET/index.html"
+
+          for f in "$TARGET"/assets/*; do
+            [ -e "dist/assets/$(basename "$f")" ] || rm -rf "$f"
+          done
+
+          echo "관리자 웹 배포 완료 — $(ls "$TARGET/assets" | wc -l | tr -d ' ')개 assets"
