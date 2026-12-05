@@ -47,3 +47,10 @@ export function formatElapsed(from: Date, now: Date = new Date()): string {
   if (hours < 24) return `${hours}시간`
   return `${Math.floor(hours / 24)}일`
 }
+
+/** 받침에 맞춰 주격 조사를 붙여요 — "경고가" · "차단이" */
+export function withSubject(word: string): string {
+  const last = word.charCodeAt(word.length - 1)
+  const hasFinal = last >= 0xac00 && last <= 0xd7a3 && (last - 0xac00) % 28 !== 0
+  return `${word}${hasFinal ? '이' : '가'}`
+}

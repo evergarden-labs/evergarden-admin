@@ -4,7 +4,8 @@ import { RequireAuth } from './auth/RequireAuth'
 import { AdminLayout } from './layout/AdminLayout'
 import { DashboardPage } from './pages/DashboardPage'
 import { LoginPage } from './pages/LoginPage'
-import { PlaceholderPage } from './pages/PlaceholderPage'
+import { ReportDetailPage } from './pages/ReportDetailPage'
+import { ReportsPage } from './pages/ReportsPage'
 import { UserDetailPage } from './pages/UserDetailPage'
 import { UsersPage } from './pages/UsersPage'
 
@@ -19,7 +20,8 @@ export default function App() {
               <Route index element={<DashboardPage />} />
               <Route path="users" element={<UsersPage />} />
               <Route path="users/:userId" element={<UserDetailPage />} />
-              <Route path="reports" element={<PlaceholderPage title="신고" />} />
+              <Route path="reports" element={<ReportsPage />} />
+              <Route path="reports/:reportId" element={<ReportDetailPage />} />
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

@@ -739,6 +739,53 @@ h3 {
   font-size: 12px;
 }
 
+/* ---------- 신고 ---------- */
+
+.ellipsis {
+  display: inline-block;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+
+.pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.notice p {
+  margin: 0;
+}
+
+.notice p + p {
+  margin-top: 4px;
+}
+
+.content-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.content-text {
+  margin: 0;
+  color: var(--text-title);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+
+.content-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.info a {
+  color: var(--text-title);
+  font-weight: 700;
+}
+
 /* ---------- 로그인 ---------- */
 
 .login {
