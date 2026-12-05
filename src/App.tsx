@@ -5,6 +5,8 @@ import { AdminLayout } from './layout/AdminLayout'
 import { DashboardPage } from './pages/DashboardPage'
 import { LoginPage } from './pages/LoginPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
+import { UserDetailPage } from './pages/UserDetailPage'
+import { UsersPage } from './pages/UsersPage'
 
 export default function App() {
   return (
@@ -15,7 +17,8 @@ export default function App() {
           <Route element={<RequireAuth />}>
             <Route element={<AdminLayout />}>
               <Route index element={<DashboardPage />} />
-              <Route path="users" element={<PlaceholderPage title="회원" />} />
+              <Route path="users" element={<UsersPage />} />
+              <Route path="users/:userId" element={<UserDetailPage />} />
               <Route path="reports" element={<PlaceholderPage title="신고" />} />
             </Route>
           </Route>
