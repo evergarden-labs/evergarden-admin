@@ -1,0 +1,6 @@
+// 상태 배지 — tone은 green · yellow · red · gray
+import type { ReactNode } from 'react'
+
+export function Badge({ tone, children }: { tone: string; children: ReactNode }) {
+  return <span className={`badge tone-${tone}`}>{children}</span>
+}
