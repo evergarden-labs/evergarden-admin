@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { AuthProvider } from './auth/AuthContext'
 import { RequireAuth } from './auth/RequireAuth'
 import { AdminLayout } from './layout/AdminLayout'
+import { DashboardPage } from './pages/DashboardPage'
 import { LoginPage } from './pages/LoginPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 
@@ -13,7 +14,7 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route element={<RequireAuth />}>
             <Route element={<AdminLayout />}>
-              <Route index element={<PlaceholderPage title="대시보드" />} />
+              <Route index element={<DashboardPage />} />
               <Route path="users" element={<PlaceholderPage title="회원" />} />
               <Route path="reports" element={<PlaceholderPage title="신고" />} />
             </Route>
