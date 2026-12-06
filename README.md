@@ -19,7 +19,7 @@
 ---
 
 백엔드 관리자 API(`/admin/**`, 사용자 스토리 ADMIN-01~16)를 화면으로 옮긴 웹이에요.
-색과 글꼴은 앱(`evergarden-frontend/evergarden/DesignSystem`)과 같아서, 앱을 쓰던 느낌 그대로 관리할 수 있어요.
+색과 글꼴은 앱([`evergarden-ios/evergarden/DesignSystem`](https://github.com/evergarden-labs/evergarden-ios/tree/main/evergarden/DesignSystem))과 같아서, 앱을 쓰던 느낌 그대로 관리할 수 있어요.
 
 ## 목차
 
